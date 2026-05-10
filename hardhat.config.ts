@@ -5,17 +5,29 @@ import "@nomicfoundation/hardhat-verify";
 import "@typechain/hardhat";
 import "hardhat-deploy";
 import "hardhat-gas-reporter";
+import { existsSync, readFileSync } from "fs";
 import type { HardhatUserConfig } from "hardhat/config";
 import { vars } from "hardhat/config";
+import { join } from "path";
 import "solidity-coverage";
 
-import "./tasks/accounts";
-import "./tasks/FHECounter";
+// Load .env (bootstrap script writes MNEMONIC + SEPOLIA_RPC_URL here).
+(function loadDotenv() {
+  const p = join(__dirname, ".env");
+  if (!existsSync(p)) return;
+  for (const line of readFileSync(p, "utf8").split("\n")) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(?:"(.*)"|'(.*)'|(.*?))\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2] ?? m[3] ?? m[4];
+  }
+})();
 
-// Run 'npx hardhat vars setup' to see the list of variables that need to be set
-
-const MNEMONIC: string = vars.get("MNEMONIC", "test test test test test test test test test test test junk");
+const MNEMONIC: string =
+  process.env.MNEMONIC ?? vars.get("MNEMONIC", "test test test test test test test test test test test junk");
 const INFURA_API_KEY: string = vars.get("INFURA_API_KEY", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
+const SEPOLIA_RPC_URL: string =
+  process.env.SEPOLIA_RPC_URL ??
+  vars.get("SEPOLIA_RPC_URL", "") ??
+  `https://sepolia.infura.io/v3/${INFURA_API_KEY}`;
 
 const config: HardhatUserConfig = {
   defaultNetwork: "hardhat",
@@ -55,7 +67,7 @@ const config: HardhatUserConfig = {
         count: 10,
       },
       chainId: 11155111,
-      url: `https://sepolia.infura.io/v3/${INFURA_API_KEY}`,
+      url: SEPOLIA_RPC_URL || `https://sepolia.infura.io/v3/${INFURA_API_KEY}`,
     },
   },
   paths: {

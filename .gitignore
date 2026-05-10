@@ -23,3 +23,12 @@ tmp
 coverage.json
 pnpm-lock.yaml
 yarn.lock
+
+# web
+web/.next
+web/.env.local
+.gstack/
+
+# bootstrap (testnet mnemonic, do not commit)
+.env
+.bootstrap-wallet.json

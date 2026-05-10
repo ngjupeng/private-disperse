@@ -1,17 +1,26 @@
-import { DeployFunction } from "hardhat-deploy/types";
-import { HardhatRuntimeEnvironment } from "hardhat/types";
+import type { DeployFunction } from "hardhat-deploy/types";
+import type { HardhatRuntimeEnvironment } from "hardhat/types";
 
 const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
-  const { deployer } = await hre.getNamedAccounts();
-  const { deploy } = hre.deployments;
+  const { deployments, getNamedAccounts } = hre;
+  const { deploy, log } = deployments;
+  const { deployer } = await getNamedAccounts();
 
-  const deployedFHECounter = await deploy("FHECounter", {
+  const usdc = await deploy("ConfidentialUSDC", {
     from: deployer,
+    args: [],
     log: true,
   });
 
-  console.log(`FHECounter contract: `, deployedFHECounter.address);
+  const disperse = await deploy("PrivateDisperse", {
+    from: deployer,
+    args: [],
+    log: true,
+  });
+
+  log(`ConfidentialUSDC: ${usdc.address}`);
+  log(`PrivateDisperse:  ${disperse.address}`);
 };
+
 export default func;
-func.id = "deploy_fheCounter"; // id required to prevent reexecution
-func.tags = ["FHECounter"];
+func.tags = ["PrivateDisperse"];
