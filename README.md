@@ -4,7 +4,6 @@ Batch confidential token transfers. Same UX as [disperse.app](https://disperse.a
 
 **Live demo:** https://private-disperse.vercel.app
 
-Built for the [Zama Confidential Onchain Finance bounty](https://openbuild.xyz/learn/challenges/2095330503).
 
 ![Private Disperse UI](./screenshot.png)
 
